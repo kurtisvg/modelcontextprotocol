@@ -1,0 +1,10 @@
+{{- $color := .Get "color" | default "gray" -}}
+{{- $shape := .Get "shape" | default "pill" -}}
+{{- $radius := cond (eq $shape "pill") "rounded-full" "rounded-md" -}}
+{{- $palette := "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" -}}
+{{- if eq $color "green" }}{{ $palette = "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-300" }}{{ end -}}
+{{- if eq $color "blue" }}{{ $palette = "bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/20 dark:bg-sky-950/50 dark:text-sky-300" }}{{ end -}}
+{{- if eq $color "yellow" }}{{ $palette = "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-950/50 dark:text-amber-300" }}{{ end -}}
+{{- if eq $color "red" }}{{ $palette = "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:bg-rose-950/50 dark:text-rose-300" }}{{ end -}}
+{{- if eq $color "purple" }}{{ $palette = "bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-600/20 dark:bg-purple-950/50 dark:text-purple-300" }}{{ end -}}
+<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium {{ $radius }} {{ $palette }}">{{ .Inner | strings.TrimSpace }}</span>

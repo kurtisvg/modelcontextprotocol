@@ -1,0 +1,45 @@
+{{- $site := site.Data.site -}}
+{{- $currentTab := .Param "tab" -}}
+{{- $currentVer := .Param "version" -}}
+{{- $currentUrl := .RelPermalink -}}
+
+{{- $activeTabObj := index $site.tabs 0 -}}
+{{- range $site.tabs -}}
+  {{- if eq .tab $currentTab -}}
+    {{- $activeTabObj = . -}}
+  {{- end -}}
+{{- end -}}
+
+<aside
+  id="sidebar"
+  aria-label="Pages"
+  class="sticky top-[6.25rem] hidden h-[calc(100dvh-6.25rem)] w-[17.5rem] shrink-0 overflow-y-auto py-7 pr-6 lg:block"
+>
+  {{- if $activeTabObj.hasVersions }}
+    {{- $activeVerObj := index $activeTabObj.versions 0 -}}
+    {{- range $activeTabObj.versions -}}
+      {{- if eq .label $currentVer -}}
+        {{- $activeVerObj = . -}}
+      {{- end -}}
+    {{- end -}}
+
+    <div class="mb-5">
+      <label for="version-select" class="sr-only">Select version</label>
+      <select
+        id="version-select"
+        onchange="if (this.value) window.location.href = this.value;"
+        class="w-full cursor-pointer rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-2xs focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+      >
+        {{- range $activeTabObj.versions }}
+        <option value="{{ .firstUrl }}" {{ if eq .label $activeVerObj.label }}selected{{ end }}>
+          {{ .label }}
+        </option>
+        {{- end }}
+      </select>
+    </div>
+
+    {{ partial "sidebar-items.html" (dict "items" $activeVerObj.tree "currentUrl" $currentUrl "depth" 0) }}
+  {{- else }}
+    {{ partial "sidebar-items.html" (dict "items" $activeTabObj.tree "currentUrl" $currentUrl "depth" 0) }}
+  {{- end }}
+</aside>

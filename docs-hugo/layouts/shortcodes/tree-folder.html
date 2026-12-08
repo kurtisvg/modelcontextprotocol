@@ -1,0 +1,8 @@
+{{- $name := .Get "name" | default "" -}}
+{{- $open := eq (.Get "defaultOpen") "true" -}}
+<details {{ if $open }}open{{ end }} class="my-1 pl-2">
+  <summary class="cursor-pointer py-0.5 font-medium text-zinc-900 dark:text-zinc-100">📁 {{ $name }}</summary>
+  <div class="ml-3 border-l border-zinc-200 pl-3 dark:border-zinc-800">
+    {{ .Inner }}
+  </div>
+</details>

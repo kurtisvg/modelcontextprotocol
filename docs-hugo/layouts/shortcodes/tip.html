@@ -1,0 +1,10 @@
+<div class="callout my-4 flex gap-3 overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 text-sm text-emerald-900 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-200">
+  <div class="mt-0.5 shrink-0">
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2Z"></path>
+    </svg>
+  </div>
+  <div class="min-w-0 flex-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+    {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+  </div>
+</div>

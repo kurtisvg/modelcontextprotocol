@@ -1,0 +1,4 @@
+{{- $title := .Get "title" | default "Tab" -}}
+<div data-tab-panel data-tab-title="{{ $title }}" role="tabpanel" class="[&>p:first-child]:mt-0">
+  {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+</div>

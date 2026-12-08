@@ -1,0 +1,57 @@
+{{- $pagePath := .Param "pagePath" | default "" -}}
+{{- $verSlug := .Param "versionSlug" | default "" -}}
+{{- $latest := site.Data.site.latestVersions -}}
+
+{{- $section := "" -}}
+{{- $latestVer := "" -}}
+{{- $noun := "" -}}
+{{- $draftMsg := "" -}}
+{{- $latestAlias := "" -}}
+
+{{- if strings.HasPrefix $pagePath "specification/" -}}
+  {{- $section = "specification" -}}
+  {{- $latestVer = $latest.specification -}}
+  {{- $noun = "specification" -}}
+  {{- $draftMsg = "You are viewing a draft of a not-yet-finalized specification." -}}
+  {{- $latestAlias = "/specification/latest" -}}
+{{- else if strings.HasPrefix $pagePath "docs/" -}}
+  {{- $section = "docs" -}}
+  {{- $latestVer = $latest.docs -}}
+  {{- $noun = "documentation" -}}
+  {{- $draftMsg = "You are viewing draft documentation for a not-yet-finalized specification." -}}
+  {{- $latestAlias = "/docs/latest" -}}
+{{- end -}}
+
+{{- if and (ne $section "") (ne $verSlug "") (ne $verSlug $latestVer) }}
+  {{- $isDraft := eq $verSlug "draft" -}}
+  {{- $subPath := strings.TrimPrefix (printf "%s/%s" $section $verSlug) $pagePath -}}
+  {{- $latestHref := printf "%s%s" $latestAlias (strings.TrimSuffix "/index" $subPath) -}}
+  <div
+    role="alert"
+    data-spec-version-banner=""
+    data-callout-type="{{ if $isDraft }}info{{ else }}warning{{ end }}"
+    class="callout my-4 flex gap-3 overflow-hidden rounded-2xl border px-5 py-4 text-sm {{ if $isDraft }}border-neutral-200 bg-neutral-50 text-neutral-800 dark:border-neutral-700 dark:bg-white/10 dark:text-neutral-300{{ else }}border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-900 dark:bg-yellow-600/20 dark:text-yellow-300{{ end }}"
+  >
+    <div class="mt-0.5 shrink-0">
+      {{- if $isDraft }}
+      <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 11H9V9h2v4Zm0-6H9V5h2v2Z"></path>
+      </svg>
+      {{- else }}
+      <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+      </svg>
+      {{- end }}
+    </div>
+    <div class="min-w-0">
+      {{- if $isDraft }}
+        {{ $draftMsg }}
+      {{- else }}
+        You are viewing an older version ({{ $verSlug }}) of the {{ $noun }}.
+      {{- end }}
+      <a href="{{ $latestHref }}" class="ml-1 font-medium underline underline-offset-2">
+        View the latest version ({{ $latestVer }})
+      </a>
+    </div>
+  </div>
+{{- end }}

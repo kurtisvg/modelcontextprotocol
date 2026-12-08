@@ -1,0 +1,26 @@
+{{- $items := .items -}}
+{{- $currentUrl := .currentUrl -}}
+{{- $depth := .depth -}}
+
+{{- range $items }}
+  {{- if eq .type "group" }}
+  <div class="{{ if eq $depth 0 }}mb-5{{ else }}mt-2 pl-2{{ end }}">
+    <div class="mb-1.5 px-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+      {{ .group }}
+    </div>
+    <ul class="space-y-0.5">
+      {{ partial "sidebar-items.html" (dict "items" .pages "currentUrl" $currentUrl "depth" (add $depth 1)) }}
+    </ul>
+  </div>
+  {{- else }}
+  {{- $isActive := eq .url $currentUrl -}}
+  <li>
+    <a
+      href="{{ .url }}"
+      class="block rounded-lg px-2.5 py-1.5 text-[13.5px] leading-snug transition {{ if $isActive }}bg-zinc-100 font-medium text-zinc-950 dark:bg-white/10 dark:text-white{{ else }}text-zinc-600 hover:bg-zinc-100/70 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100{{ end }}"
+    >
+      {{ .title }}
+    </a>
+  </li>
+  {{- end }}
+{{- end }}

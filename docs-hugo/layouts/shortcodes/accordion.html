@@ -1,0 +1,12 @@
+{{- $title := .Get "title" | default "Details" -}}
+<details class="group my-3 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/40">
+  <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+    <span>{{ $title }}</span>
+    <svg class="size-4 text-zinc-400 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </summary>
+  <div class="border-t border-zinc-100 px-4 py-3 text-sm dark:border-zinc-800/70 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+    {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+  </div>
+</details>

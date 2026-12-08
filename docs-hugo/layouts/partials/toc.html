@@ -1,0 +1,18 @@
+{{- $headings := .Fragments.Headings -}}
+{{- if $headings }}
+<aside class="sticky top-[6.25rem] hidden h-[calc(100dvh-6.25rem)] w-[15.5rem] shrink-0 overflow-y-auto py-8 pl-4 xl:block">
+  <div id="table-of-contents" class="text-xs">
+    <div class="mb-3 flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
+      <svg class="size-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="15" y2="12"></line>
+        <line x1="3" y1="18" x2="18" y2="18"></line>
+      </svg>
+      <span>On this page</span>
+    </div>
+    <ul class="space-y-1.5 border-l border-zinc-200 dark:border-zinc-800">
+      {{- partial "toc-items.html" $headings -}}
+    </ul>
+  </div>
+</aside>
+{{- end }}

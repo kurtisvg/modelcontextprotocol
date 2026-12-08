@@ -1,0 +1,10 @@
+{{- $icon := .Get "icon" | default "" -}}
+{{- $size := .Get "size" | default "" -}}
+{{- $class := .Get "className" | default "" -}}
+{{- $brands := slice "github" "golang" "java" "php" "python" "rust" "square-js" "swift" -}}
+{{- $faPrefix := cond (in $brands $icon) "fa-brands" "fa-solid" -}}
+<i
+  class="{{ $faPrefix }} fa-{{ $icon }} {{ $class }}"
+  {{- with $size }} style="font-size: {{ . }}px"{{ end }}
+  aria-hidden="true"
+></i>

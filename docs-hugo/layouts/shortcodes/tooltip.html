@@ -1,0 +1,2 @@
+{{- $tip := .Get "tip" | default "" -}}
+<span class="cursor-help border-b border-dotted border-zinc-400 dark:border-zinc-500" title="{{ $tip }}">{{ .Inner | strings.TrimSpace }}</span>

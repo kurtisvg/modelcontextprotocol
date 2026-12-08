@@ -1,0 +1,19 @@
+{{- range . -}}
+  {{- if and .ID (ge .Level 2) (le .Level 4) -}}
+    {{- $depth := sub .Level 2 -}}
+    {{- $pad := "pl-3" -}}
+    {{- if eq $depth 1 }}{{ $pad = "pl-6" }}{{ end -}}
+    {{- if eq $depth 2 }}{{ $pad = "pl-9" }}{{ end -}}
+    <li data-depth="{{ $depth }}" class="{{ $pad }}">
+      <a
+        href="#{{ .ID }}"
+        class="flex items-baseline gap-1 py-0.5 transition {{ if eq $depth 0 }}text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white{{ else }}text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white{{ end }}"
+      >
+        <span>{{ .Title | plainify }}</span>
+      </a>
+    </li>
+  {{- end -}}
+  {{- if .Headings -}}
+    {{- partial "toc-items.html" .Headings -}}
+  {{- end -}}
+{{- end -}}

@@ -1,6 +1,6 @@
 {{- $icon := .Get "icon" | default "" -}}
 {{- $size := .Get "size" | default "" -}}
-{{- $class := .Get "className" | default "" -}}
+{{- $class := .Get "class" | default (.Get "className" | default "") -}}
 {{- $brands := slice "github" "golang" "java" "php" "python" "rust" "square-js" "swift" -}}
 {{- $faPrefix := cond (in $brands $icon) "fa-brands" "fa-solid" -}}
 <i

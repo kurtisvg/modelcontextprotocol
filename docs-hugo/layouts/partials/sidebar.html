@@ -13,7 +13,7 @@
 <aside
   id="sidebar"
   aria-label="Pages"
-  class="sticky top-[6.25rem] hidden h-[calc(100dvh-6.25rem)] w-[17.5rem] shrink-0 overflow-y-auto py-7 pr-6 lg:block"
+  class="fixed inset-y-0 left-0 z-50 hidden w-[18rem] shrink-0 overflow-y-auto border-r border-zinc-200 bg-white px-5 py-7 lg:sticky lg:top-[6.25rem] lg:z-20 lg:block lg:h-[calc(100dvh-6.25rem)] lg:w-[17.5rem] lg:border-r-0 lg:bg-transparent lg:px-0 lg:pr-6 dark:border-zinc-800 dark:bg-[#0e0e10] lg:dark:bg-transparent"
 >
   {{- if $activeTabObj.hasVersions }}
     {{- $activeVerObj := index $activeTabObj.versions 0 -}}

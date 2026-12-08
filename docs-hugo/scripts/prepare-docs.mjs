@@ -176,6 +176,24 @@ function convertMdxToHugo(body, relPath) {
     // Strip MDX comments {/* ... */}
     chunk = chunk.replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 
+    // Convert JSX style={{ key: 'val', ... }} into standard HTML style="kebab-key: val; ..."
+    chunk = chunk.replace(/style=\{\{([\s\S]*?)\}\}/g, (_, inner) => {
+      const decls = [];
+      for (const pair of inner.split(",")) {
+        const idx = pair.indexOf(":");
+        if (idx === -1) continue;
+        const rawKey = pair.slice(0, idx).trim().replace(/^['"]|['"]$/g, "");
+        const rawVal = pair.slice(idx + 1).trim().replace(/^['"]|['"]$/g, "");
+        if (!rawKey || !rawVal) continue;
+        const kebab = rawKey.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+        decls.push(`${kebab}: ${rawVal}`);
+      }
+      return `style="${decls.join("; ")}"`;
+    });
+
+    // Convert JSX className="..." on HTML elements to standard class="..."
+    chunk = chunk.replace(/\bclassName=/g, "class=");
+
     // Convert self-closing HTML void-like divs: <div id="foo" /> -> <div id="foo"></div>
     chunk = chunk.replace(
       /<(div|span|section|a)\b([^>]*?)\/>/g,

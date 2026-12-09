@@ -1,0 +1,14 @@
+{{- $items := .items -}}
+{{- $group := .group -}}
+{{- $out := slice -}}
+{{- range $items -}}
+  {{- if reflect.IsMap . -}}
+    {{- $sub := partial "nav-walk.html" (dict "items" .pages "group" (.group | default $group)) -}}
+    {{- range $sub -}}
+      {{- $out = $out | append . -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $out = $out | append (dict "path" . "group" $group) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

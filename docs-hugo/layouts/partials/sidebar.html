@@ -1,10 +1,11 @@
-{{- $site := site.Data.site -}}
-{{- $currentTab := .Param "tab" -}}
-{{- $currentVer := .Param "version" -}}
+{{- $pm := partial "page-meta.html" . -}}
+{{- $tabs := $pm.nav.tabs -}}
+{{- $currentTab := $pm.meta.tab -}}
+{{- $currentVer := $pm.meta.version -}}
 {{- $currentUrl := .RelPermalink -}}
 
-{{- $activeTabObj := index $site.tabs 0 -}}
-{{- range $site.tabs -}}
+{{- $activeTabObj := index $tabs 0 -}}
+{{- range $tabs -}}
   {{- if eq .tab $currentTab -}}
     {{- $activeTabObj = . -}}
   {{- end -}}

@@ -9,14 +9,11 @@ TAILWIND_BIN="${TAILWIND_BIN:-$(command -v tailwindcss || echo /tmp/opencode/bin
 
 cd "${ROOT_DIR}"
 
-echo "==> Step 1: Prepare MDX -> Hugo content, static .md, llms.txt, skills, _redirects"
-node scripts/prepare-docs.mjs
+echo "==> Step 1: Build Tailwind CSS"
+mkdir -p static/assets
+"${TAILWIND_BIN}" -i src/input.css -o static/assets/main.css --minify
 
-echo "==> Step 2: Build Tailwind CSS"
-mkdir -p .generated/static/assets
-"${TAILWIND_BIN}" -i src/input.css -o .generated/static/assets/main.css --minify
-
-echo "==> Step 3: Build Hugo site"
+echo "==> Step 2: Build Hugo site (directly from ../docs)"
 "${HUGO_BIN}" --cleanDestinationDir --minify
 
 echo "==> Done! Output in ${ROOT_DIR}/public"

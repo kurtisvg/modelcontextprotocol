@@ -1,5 +1,6 @@
-{{- $group := .Param "group" -}}
-{{- $mdUrl := .Param "mdUrl" -}}
+{{- $pm := partial "page-meta.html" . -}}
+{{- $group := $pm.meta.group -}}
+{{- $mdUrl := $pm.mdUrl -}}
 {{- $isWide := eq (.Param "mode") "wide" -}}
 <div id="content-area" class="mx-auto w-full {{ if $isWide }}max-w-5xl{{ else }}max-w-3xl{{ end }}">
   <header id="header" class="mb-6">

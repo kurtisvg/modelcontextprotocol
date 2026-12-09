@@ -11,19 +11,19 @@ Motivated by `2_publishing_proposal.md` and our experience with `blog/` and `kvg
 3. **One toolchain across the repo:** `blog/` already uses Hugo + Cloudflare preview actions (`modelcontextprotocol/actions/hugo-build` and `modelcontextprotocol/actions/cloudflare-pages-preview/{deploy,cleanup}`).
 4. **Ownership of agent endpoints:** Keeps `/mcp`, `/llms.txt`, per-page `.md` (`Accept: text/markdown`), and `/.well-known/agent-skills/index.json` under MCP's own control.
 
-## How it works
+## How it works (pure Hugo + Tailwind, zero MDX preprocessor)
 
-The build runs in ~3–5 seconds with zero edits to `docs/*.mdx`, `docs/docs.json`, `docs/style.css`, or the `docs/registry/` subtree sync:
+All 367 `.mdx` files under `docs/` were migrated in-place to standard Hugo `.md` + shortcodes (`index.mdx` → `_index.md`), removing `scripts/prepare-docs.mjs` (714 lines) completely. The entire site builds with just **`tailwindcss` + `hugo`**:
 
-1. **MDX-to-Hugo preprocessor (`scripts/prepare-docs.mjs`):**
-   - Audits showed all 367 `.mdx` files contain 0 `import` statements, 1 local `export` constant (`CHECK` in `extensions/client-matrix.mdx`), and 18 Mintlify JSX tags (`Note`, `Warning`, `Tip`, `Info`, `Card`, `CardGroup`, `CodeGroup`, `Frame`, `Badge`, `Steps`/`Step`, `Tabs`/`Tab`, `Icon`, `Accordion`/`AccordionGroup`, `Tooltip`, `Tree`/`Tree.Folder`/`Tree.File`).
-   - Converts those 18 tags, JSX `style={{ ... }}` objects, and `className=` attributes into Hugo Markdown + shortcodes under `.generated/content/`.
-   - Reads `docs/docs.json` to generate navigation data (6 tabs, 6 version switchers, prev/next links) and Cloudflare `_redirects` (all 125 rules, including 10 `302`s and 8 wildcards).
-   - Emits static agent endpoints: per-page `.md` files, `/llms.txt` (366 entries), `/.well-known/agent-skills/index.json` + `skill.md` (with SHA-256 digests from `docs/.mintlify/skills/`), and `/mcp-index.json`.
-2. **Tailwind CSS v4 (`src/input.css`):**
+1. **Direct Hugo mounts (`hugo.toml`):**
+   - Mounts `../docs` directly as Hugo content, `../docs/docs.json` as `data/docs.json`, `../docs/{images,logo,.well-known,style.css,favicon.svg,mcp.png}` as static assets, and `../plugins` as `assets/plugins`.
+2. **Native Hugo Custom Output Formats (zero JS build scripts):**
+   - `layouts/index.llms.txt` → `/llms.txt` (366 entries) + publishes every raw `/<path>.md` file via `resources.FromString` + `.Publish`.
+   - `layouts/index.redirects` → `/_redirects` (all 125 rules from `docs.json`, including 10 `302`s and 8 wildcards).
+   - `layouts/index.skillsindex.json` + `layouts/partials/skills-data.html` → `/.well-known/agent-skills/index.json` + `skill.md` files with native `crypto.SHA256` digests.
+   - `layouts/index.mcpindex.json` → `/mcp-index.json` for search and `/mcp`.
+3. **Tailwind CSS v4 (`src/input.css`) + Hugo layouts (`layouts/`):**
    - Uses Mintlify's exact `:root` color tokens (`--background-dark: 14 14 16`, `--gray-50..950`) and loads `docs/style.css` untouched via `#content-area`, `#table-of-contents`, `#enable-section-numbers`, and `#schema-reference`.
-3. **Hugo Extended (`layouts/`):**
-   - Renders all 375 pages into `public/` with Mintlify's `mint`-theme layout: dismissible banner, sticky navbar, 6-tab bar, collapsible sidebar groups with scroll persistence, version dropdown, mobile drawer, right TOC with scrollspy, CodeGroup tabbing, FontAwesome 6 icons, native older/draft version banners, and Mermaid live light/dark re-rendering.
 4. **Cloudflare Workers + Static Assets (`functions/mcp.ts`):**
    - Serves `public/` (with `_redirects`) plus a stateless Streamable HTTP `/mcp` endpoint (`initialize`, `tools/list`, `tools/call` for `search_model_context_protocol` and `read_doc_page`, `resources/list` and `resources/read` for agent skills) and `Accept: text/markdown` content negotiation.
 

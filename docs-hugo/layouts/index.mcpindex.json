@@ -1,0 +1,19 @@
+{{- $nav := partialCached "nav-data.html" . -}}
+{{- $pages := slice -}}
+{{- range site.RegularPages -}}
+  {{- $pagePath := strings.TrimSuffix ".md" (replace .File.Path "\\" "/") -}}
+  {{- $meta := index $nav.pageMeta $pagePath -}}
+  {{- $excerpt := .Plain | strings.TrimSpace | truncate 600 -}}
+  {{- $pages = $pages | append (dict
+    "path" $pagePath
+    "url" .RelPermalink
+    "mdUrl" (printf "/%s.md" $pagePath)
+    "title" .Title
+    "description" (.Description | default "")
+    "tab" (cond (ne $meta nil) $meta.tab "")
+    "version" (cond (ne $meta nil) $meta.versionSlug "")
+    "excerpt" $excerpt
+  ) -}}
+{{- end -}}
+{{- $skills := partialCached "skills-data.html" . -}}
+{{- dict "pages" $pages "skills" $skills | jsonify -}}

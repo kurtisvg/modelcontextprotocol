@@ -1,5 +1,6 @@
-{{- $site := site.Data.site -}}
-{{- $currentTab := .Param "tab" -}}
+{{- $site := site.Data.docs -}}
+{{- $pm := partial "page-meta.html" . -}}
+{{- $currentTab := $pm.meta.tab -}}
 <header
   id="navbar"
   class="sticky top-0 z-30 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur dark:border-zinc-800/80 dark:bg-[#0e0e10]/95"
@@ -95,7 +96,7 @@
     aria-label="Primary sections"
     class="mx-auto flex h-11 w-full max-w-[90rem] items-center gap-6 overflow-x-auto px-4 lg:px-8"
   >
-    {{- range $site.tabs }}
+    {{- range $pm.nav.tabs }}
     {{- $active := eq .tab $currentTab -}}
     <a
       href="{{ .url }}"

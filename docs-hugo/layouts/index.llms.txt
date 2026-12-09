@@ -1,0 +1,14 @@
+{{- $docs := site.Data.docs -}}
+{{- $nav := partialCached "nav-data.html" . -}}
+# {{ $docs.name | default "Model Context Protocol" }}
+{{ range $nav.llmsEntries }}
+  {{- $p := site.GetPage .path -}}
+  {{- if $p -}}
+    {{- $md := printf "# %s\n\n" $p.Title -}}
+    {{- with $p.Description }}{{ $md = printf "%s> %s\n\n" $md . }}{{ end -}}
+    {{- $md = printf "%s%s\n" $md (strings.TrimSpace $p.RawContent) -}}
+    {{- $res := resources.FromString (printf "%s.md" .path) $md -}}
+    {{- $_ := $res.Publish -}}
+- [{{ $p.Title }}](https://modelcontextprotocol.io/{{ .path }}.md){{- with $p.Description }}: {{ . }}{{- end }}
+{{ end -}}
+{{ end -}}

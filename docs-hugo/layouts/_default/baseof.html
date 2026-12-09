@@ -1,11 +1,12 @@
-{{- $site := site.Data.site -}}
+{{- $site := site.Data.docs -}}
+{{- $pm := partial "page-meta.html" . -}}
 {{- $pageTitle := .Title -}}
 {{- $fullTitle := cond (eq $pageTitle "") $site.name (printf "%s - %s" $pageTitle $site.name) -}}
 {{- $isWide := eq (.Param "mode") "wide" -}}
 <!doctype html>
 <html lang="en" data-banner-state="visible">
   <head>
-    {{- with .Param "mdUrl" }}
+    {{- with $pm.mdUrl }}
     <!-- AI agents: this page is available as Markdown at {{ . }}. Request it directly or send "Accept: text/markdown". The site index is at /llms.txt. -->
     {{- end }}
     <meta charset="utf-8" />

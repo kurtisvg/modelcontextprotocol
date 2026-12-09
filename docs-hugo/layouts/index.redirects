@@ -1,0 +1,8 @@
+# Auto-generated from docs/docs.json by Hugo
+/ /docs/2026-07-28/getting-started/intro 302
+{{- range site.Data.docs.redirects }}
+{{- $status := cond (eq .permanent false) 302 301 }}
+{{- $src := replaceRE ":([A-Za-z0-9_]+)\\*" "*" .source }}
+{{- $dst := replaceRE ":([A-Za-z0-9_]+)\\*" ":splat" .destination }}
+{{ $src }} {{ $dst }} {{ $status }}
+{{- end }}

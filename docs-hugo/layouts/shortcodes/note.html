@@ -1,0 +1,10 @@
+<div class="callout my-4 flex gap-3 overflow-hidden rounded-2xl border border-sky-200 bg-sky-50/70 px-5 py-4 text-sm text-sky-900 dark:border-sky-900/70 dark:bg-sky-950/30 dark:text-sky-200">
+  <div class="mt-0.5 shrink-0">
+    <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 11H9V9h2v4Zm0-6H9V5h2v2Z"></path>
+    </svg>
+  </div>
+  <div class="min-w-0 flex-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+    {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+  </div>
+</div>

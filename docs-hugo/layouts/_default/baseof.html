@@ -1,0 +1,296 @@
+{{- $site := site.Data.site -}}
+{{- $pageTitle := .Title -}}
+{{- $fullTitle := cond (eq $pageTitle "") $site.name (printf "%s - %s" $pageTitle $site.name) -}}
+{{- $isWide := eq (.Param "mode") "wide" -}}
+<!doctype html>
+<html lang="en" data-banner-state="visible">
+  <head>
+    {{- with .Param "mdUrl" }}
+    <!-- AI agents: this page is available as Markdown at {{ . }}. Request it directly or send "Accept: text/markdown". The site index is at /llms.txt. -->
+    {{- end }}
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{ $fullTitle }}</title>
+    {{- with .Description }}
+    <meta name="description" content="{{ . }}" />
+    {{- end }}
+    <link rel="icon" href="{{ $site.favicon | default "/favicon.svg" }}" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="/assets/main.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("isDarkMode");
+          var dark =
+            pref === "true" ||
+            pref === "dark" ||
+            (pref === null && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+          if (localStorage.getItem("mcpBannerDismissed") === "1") {
+            document.documentElement.setAttribute("data-banner-state", "hidden");
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900">
+    {{ partial "banner.html" . }}
+    {{ partial "navbar.html" . }}
+
+    <div class="mx-auto flex w-full max-w-[90rem] px-4 lg:px-8">
+      <!-- Mobile sidebar backdrop -->
+      <div
+        id="mobile-nav-backdrop"
+        onclick="toggleMobileNav(false)"
+        class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs lg:hidden"
+      ></div>
+
+      {{ partial "sidebar.html" . }}
+
+      <main class="min-w-0 flex-1 py-8 lg:px-10 xl:px-12">
+        {{ block "main" . }}{{ end }}
+      </main>
+
+      {{- if not $isWide }}
+        {{ partial "toc.html" . }}
+      {{- end }}
+    </div>
+
+    {{ partial "search-modal.html" . }}
+
+    <script>
+      // Theme toggle (also re-renders Mermaid diagrams if present)
+      function toggleTheme() {
+        var html = document.documentElement;
+        var isDark = html.classList.toggle("dark");
+        try { localStorage.setItem("isDarkMode", isDark ? "true" : "false"); } catch (e) {}
+        if (window.__mcpRenderMermaid) window.__mcpRenderMermaid(isDark);
+      }
+
+      // Mobile nav drawer toggle
+      function toggleMobileNav(force) {
+        var sidebar = document.getElementById("sidebar");
+        var backdrop = document.getElementById("mobile-nav-backdrop");
+        if (!sidebar || !backdrop) return;
+        var open = typeof force === "boolean" ? force : sidebar.classList.contains("hidden");
+        sidebar.classList.toggle("hidden", !open);
+        backdrop.classList.toggle("hidden", !open);
+      }
+
+      // Banner dismiss
+      function dismissBanner() {
+        document.documentElement.setAttribute("data-banner-state", "hidden");
+        try { localStorage.setItem("mcpBannerDismissed", "1"); } catch (e) {}
+      }
+
+      // Tabs & CodeGroup interactive switching
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-tab-trigger]");
+        if (!btn) return;
+        var container = btn.closest("[data-tabs-root]");
+        if (!container) return;
+        var idx = btn.getAttribute("data-tab-index");
+        container.querySelectorAll(":scope > [data-tab-list] > [data-tab-trigger]").forEach(function (t) {
+          var active = t.getAttribute("data-tab-index") === idx;
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.classList.toggle("border-zinc-900", active);
+          t.classList.toggle("dark:border-white", active);
+          t.classList.toggle("text-zinc-950", active);
+          t.classList.toggle("dark:text-white", active);
+          t.classList.toggle("border-transparent", !active);
+          t.classList.toggle("text-zinc-500", !active);
+          t.classList.toggle("dark:text-zinc-400", !active);
+        });
+        container.querySelectorAll(":scope > [data-tab-panels] > [data-tab-panel]").forEach(function (p) {
+          p.classList.toggle("hidden", p.getAttribute("data-tab-index") !== idx);
+        });
+      });
+
+      // Hydrate Tabs and CodeGroup headers from child panels
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[data-tabs-root]").forEach(function (root) {
+          var list = root.querySelector(":scope > [data-tab-list]");
+          var panels = root.querySelectorAll(":scope > [data-tab-panels] > [data-tab-panel]");
+          if (!list || !panels.length) return;
+          panels.forEach(function (panel, i) {
+            panel.setAttribute("data-tab-index", String(i));
+            if (i > 0) panel.classList.add("hidden");
+            var label = panel.getAttribute("data-tab-title") || ("Tab " + (i + 1));
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.setAttribute("data-tab-trigger", "");
+            btn.setAttribute("data-tab-index", String(i));
+            btn.setAttribute("role", "tab");
+            btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+            btn.textContent = label;
+            btn.className =
+              "px-3 py-2 text-xs font-medium border-b-2 -mb-px transition-colors cursor-pointer " +
+              (i === 0
+                ? "border-zinc-900 dark:border-white text-zinc-950 dark:text-white"
+                : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200");
+            list.appendChild(btn);
+          });
+        });
+
+        // Hydrate CodeGroup blocks into Mintlify-style tabbed code switchers
+        document.querySelectorAll("[data-codegroup]").forEach(function (group) {
+          var blocks = group.querySelectorAll(".mcp-codeblock");
+          if (blocks.length < 2) return;
+          var bar = document.createElement("div");
+          bar.className = "flex items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-100/70 px-2 dark:border-zinc-800 dark:bg-white/[0.03]";
+          var tabRow = document.createElement("div");
+          tabRow.className = "flex items-center gap-1 overflow-x-auto";
+          var activeIdx = 0;
+
+          blocks.forEach(function (block, i) {
+            var header = block.querySelector(":scope > div:first-child");
+            var labelEl = header && header.querySelector("span");
+            var label = block.getAttribute("data-code-title") || (labelEl ? labelEl.textContent : "Code " + (i + 1));
+            if (header) header.classList.add("hidden");
+            if (i > 0) block.classList.add("hidden");
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = label;
+            btn.className =
+              "cursor-pointer border-b-2 -mb-px px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors " +
+              (i === 0
+                ? "border-zinc-900 text-zinc-950 dark:border-white dark:text-white"
+                : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200");
+            btn.addEventListener("click", function () {
+              activeIdx = i;
+              tabRow.querySelectorAll("button").forEach(function (b, j) {
+                var active = j === i;
+                b.classList.toggle("border-zinc-900", active);
+                b.classList.toggle("dark:border-white", active);
+                b.classList.toggle("text-zinc-950", active);
+                b.classList.toggle("dark:text-white", active);
+                b.classList.toggle("border-transparent", !active);
+                b.classList.toggle("text-zinc-500", !active);
+                b.classList.toggle("dark:text-zinc-400", !active);
+              });
+              blocks.forEach(function (blk, j) {
+                blk.classList.toggle("hidden", j !== i);
+              });
+            });
+            tabRow.appendChild(btn);
+          });
+
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.textContent = "Copy";
+          copyBtn.className = "shrink-0 cursor-pointer rounded px-2 py-1 text-[11px] font-medium text-zinc-500 transition hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white";
+          copyBtn.addEventListener("click", function () {
+            var code = blocks[activeIdx] && blocks[activeIdx].querySelector("pre code");
+            if (!code) return;
+            navigator.clipboard.writeText(code.innerText).then(function () {
+              copyBtn.textContent = "Copied";
+              setTimeout(function () { copyBtn.textContent = "Copy"; }, 1500);
+            });
+          });
+
+          bar.appendChild(tabRow);
+          bar.appendChild(copyBtn);
+          group.insertBefore(bar, group.firstChild);
+        });
+
+        // Sidebar scroll persistence across page loads
+        var sidebarEl = document.getElementById("sidebar");
+        if (sidebarEl) {
+          try {
+            var savedScroll = sessionStorage.getItem("mcpSidebarScroll");
+            if (savedScroll) sidebarEl.scrollTop = Number(savedScroll);
+          } catch (e) {}
+          sidebarEl.addEventListener("scroll", function () {
+            try { sessionStorage.setItem("mcpSidebarScroll", String(sidebarEl.scrollTop)); } catch (e) {}
+          }, { passive: true });
+        }
+
+        // Right TOC active heading scrollspy
+        var tocLinks = Array.from(document.querySelectorAll("#table-of-contents a[href^='#']"));
+        if (tocLinks.length && "IntersectionObserver" in window) {
+          var headings = tocLinks
+            .map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); })
+            .filter(Boolean);
+          var setActive = function (id) {
+            tocLinks.forEach(function (a) {
+              var on = a.getAttribute("href") === "#" + id;
+              a.classList.toggle("font-semibold", on);
+              a.classList.toggle("text-zinc-950", on);
+              a.classList.toggle("dark:text-white", on);
+            });
+          };
+          var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) setActive(entry.target.id);
+            });
+          }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+          headings.forEach(function (h) { obs.observe(h); });
+        }
+
+        // Copy code buttons
+        document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var block = btn.closest(".mcp-codeblock");
+            var code = block && block.querySelector("pre code");
+            if (!code) return;
+            navigator.clipboard.writeText(code.innerText).then(function () {
+              var orig = btn.innerHTML;
+              btn.textContent = "Copied";
+              setTimeout(function () { btn.innerHTML = orig; }, 1500);
+            });
+          });
+        });
+
+        // Copy page as Markdown button
+        var copyPageBtn = document.getElementById("copy-page-btn");
+        if (copyPageBtn) {
+          copyPageBtn.addEventListener("click", function () {
+            var mdUrl = copyPageBtn.getAttribute("data-md-url");
+            if (!mdUrl) return;
+            fetch(mdUrl)
+              .then(function (r) { return r.text(); })
+              .then(function (txt) { return navigator.clipboard.writeText(txt); })
+              .then(function () {
+                var label = copyPageBtn.querySelector("[data-copy-label]");
+                if (label) {
+                  label.textContent = "Copied!";
+                  setTimeout(function () { label.textContent = "Copy page"; }, 1800);
+                }
+              });
+          });
+        }
+      });
+    </script>
+
+    {{- if strings.Contains .Content "class=\"mermaid\"" }}
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      var nodes = Array.from(document.querySelectorAll("pre.mermaid"));
+      nodes.forEach(function (el) { el.setAttribute("data-mermaid-src", el.textContent); });
+      async function renderMermaid(isDark) {
+        mermaid.initialize({ startOnLoad: false, theme: isDark ? "dark" : "default" });
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          el.removeAttribute("data-processed");
+          el.textContent = el.getAttribute("data-mermaid-src");
+        }
+        await mermaid.run({ nodes: nodes });
+      }
+      window.__mcpRenderMermaid = renderMermaid;
+      renderMermaid(document.documentElement.classList.contains("dark"));
+    </script>
+    {{- end }}
+  </body>
+</html>

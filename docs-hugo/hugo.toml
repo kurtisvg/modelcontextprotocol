@@ -1,0 +1,43 @@
+baseURL = "https://modelcontextprotocol.io/"
+languageCode = "en-us"
+title = "Model Context Protocol"
+relativeURLs = true
+
+contentDir = ".generated/content"
+dataDir = ".generated/data"
+staticDir = [".generated/static", "static"]
+publishDir = "public"
+
+disableKinds = ["taxonomy", "term", "RSS"]
+enableRobotsTXT = false
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+    [markup.goldmark.parser]
+      autoHeadingID = true
+      autoHeadingIDType = "github"
+      [markup.goldmark.parser.attribute]
+        block = true
+        title = true
+    [markup.goldmark.extensions]
+      typographer = false
+      table = true
+      strikethrough = true
+      taskList = true
+      linkify = true
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = true
+    lineNos = false
+    tabWidth = 2
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+    ordered = false
+
+[params]
+  siteName = "Model Context Protocol"
+  defaultDocsPath = "/docs/2026-07-28/getting-started/intro/"

@@ -1,0 +1,15 @@
+{{- $lang := .Type | default "text" -}}
+{{- $title := .Attributes.title | default "" -}}
+<div class="mcp-codeblock" {{ with $title }}data-code-title="{{ . }}"{{ end }}>
+  <div class="flex items-center justify-between border-b border-zinc-200/70 bg-zinc-100/60 px-3.5 py-2 text-xs text-zinc-500 dark:border-zinc-800/80 dark:bg-white/[0.03] dark:text-zinc-400">
+    <span class="font-mono font-medium">{{ if $title }}{{ $title }}{{ else }}{{ $lang }}{{ end }}</span>
+    <button
+      type="button"
+      data-copy-code
+      class="cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium text-zinc-500 transition hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+    >
+      Copy
+    </button>
+  </div>
+  {{- transform.Highlight .Inner $lang -}}
+</div>

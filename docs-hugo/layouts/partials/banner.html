@@ -1,0 +1,24 @@
+{{- $banner := site.Data.site.banner -}}
+{{- if and $banner $banner.content }}
+<div
+  id="banner"
+  class="relative z-40 flex min-h-10 w-full items-center justify-center bg-[#09090b] px-10 py-2 text-center text-sm text-white dark:bg-[#2e2e33]"
+>
+  <div class="[&_a]:font-medium [&_a]:underline [&_a]:underline-offset-2">
+    {{ $banner.content | markdownify }}
+  </div>
+  {{- if $banner.dismissible }}
+  <button
+    type="button"
+    onclick="dismissBanner()"
+    aria-label="Dismiss announcement"
+    class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-white/75 hover:bg-white/10 hover:text-white"
+  >
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+  {{- end }}
+</div>
+{{- end }}

@@ -1,0 +1,9 @@
+{{- $title := .Get "title" -}}
+<div class="mcp-step">
+  {{- with $title }}
+  <div class="mb-2 text-base font-semibold text-zinc-950 dark:text-white">{{ . }}</div>
+  {{- end }}
+  <div class="[&>p:first-child]:mt-0">
+    {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+  </div>
+</div>

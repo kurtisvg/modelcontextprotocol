@@ -1,0 +1,111 @@
+{{- $site := site.Data.site -}}
+{{- $currentTab := .Param "tab" -}}
+<header
+  id="navbar"
+  class="sticky top-0 z-30 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur dark:border-zinc-800/80 dark:bg-[#0e0e10]/95"
+>
+  <!-- Top row: Logo, Search, Links, Theme toggle -->
+  <div class="mx-auto flex h-14 w-full max-w-[90rem] items-center justify-between gap-4 px-4 lg:px-8">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        onclick="toggleMobileNav()"
+        aria-label="Open navigation menu"
+        class="inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 lg:hidden dark:text-zinc-400 dark:hover:bg-zinc-800"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="/" class="flex items-center gap-2.5">
+        <img
+          src="{{ $site.logo.light }}"
+          alt="{{ $site.name }}"
+          class="h-6 w-auto dark:hidden"
+        />
+        <img
+          src="{{ $site.logo.dark }}"
+          alt="{{ $site.name }}"
+          class="hidden h-6 w-auto dark:block"
+        />
+      </a>
+    </div>
+
+    <!-- Search trigger -->
+    <button
+      type="button"
+      onclick="openSearchModal()"
+      class="hidden w-full max-w-sm cursor-pointer items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-sm text-zinc-500 transition hover:border-zinc-300 hover:bg-zinc-100/70 md:flex dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:border-zinc-700"
+    >
+      <span class="flex items-center gap-2">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Search...</span>
+      </span>
+      <kbd class="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+        ⌘K
+      </kbd>
+    </button>
+
+    <!-- Right navbar links + theme toggle -->
+    <div class="flex items-center gap-5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+      {{- range $site.navbar.links }}
+      <a
+        href="{{ .href }}"
+        target="_blank"
+        rel="noopener"
+        class="hidden transition hover:text-zinc-950 sm:inline-block dark:hover:text-white"
+      >
+        {{ .label }}
+      </a>
+      {{- end }}
+
+      <button
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Toggle dark mode"
+        class="cursor-pointer rounded-lg p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+      >
+        <!-- Sun (shown in dark mode) -->
+        <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon (shown in light mode) -->
+        <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Second row: 6 Mintlify navigation tabs -->
+  <nav
+    aria-label="Primary sections"
+    class="mx-auto flex h-11 w-full max-w-[90rem] items-center gap-6 overflow-x-auto px-4 lg:px-8"
+  >
+    {{- range $site.tabs }}
+    {{- $active := eq .tab $currentTab -}}
+    <a
+      href="{{ .url }}"
+      class="relative flex h-full shrink-0 items-center text-sm font-medium transition {{ if $active }}text-zinc-950 dark:text-white{{ else }}text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200{{ end }}"
+    >
+      {{ .tab }}
+      {{- if $active }}
+      <span class="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-zinc-950 dark:bg-white"></span>
+      {{- end }}
+    </a>
+    {{- end }}
+  </nav>
+</header>

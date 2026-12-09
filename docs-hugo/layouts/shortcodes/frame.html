@@ -1,0 +1,11 @@
+{{- $caption := .Get "caption" -}}
+<figure class="my-6 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-white/[0.02]">
+  <div class="flex justify-center [&_img]:max-w-full [&_img]:rounded-xl">
+    {{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+  </div>
+  {{- with $caption }}
+  <figcaption class="mt-2.5 text-center text-xs text-zinc-500 dark:text-zinc-400">
+    {{ . }}
+  </figcaption>
+  {{- end }}
+</figure>

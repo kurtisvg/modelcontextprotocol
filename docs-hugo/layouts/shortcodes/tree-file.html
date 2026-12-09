@@ -1,0 +1,9 @@
+{{- $name := .Get "name" | default "" -}}
+{{- $comment := .Get "comment" | default "" -}}
+<div class="flex items-center gap-2 py-0.5 text-zinc-600 dark:text-zinc-400">
+  <i class="fa-regular fa-file text-[11px] text-zinc-400" aria-hidden="true"></i>
+  <span>{{ $name }}</span>
+  {{- with $comment }}
+  <span class="text-zinc-400 dark:text-zinc-500"># {{ . }}</span>
+  {{- end }}
+</div>

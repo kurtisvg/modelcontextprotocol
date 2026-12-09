@@ -1,6 +1,7 @@
-{{- $pagePath := .Param "pagePath" | default "" -}}
-{{- $verSlug := .Param "versionSlug" | default "" -}}
-{{- $latest := site.Data.site.latestVersions -}}
+{{- $pm := partial "page-meta.html" . -}}
+{{- $pagePath := $pm.pagePath -}}
+{{- $verSlug := $pm.meta.versionSlug -}}
+{{- $latest := $pm.nav.latestVersions -}}
 
 {{- $section := "" -}}
 {{- $latestVer := "" -}}

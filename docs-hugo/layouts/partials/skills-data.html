@@ -1,0 +1,25 @@
+{{- $skills := slice -}}
+{{- range resources.Match "plugins/*/skills/*/SKILL.md" -}}
+  {{- $raw := .Content -}}
+  {{- $dirName := path.Base (path.Dir .Name) -}}
+  {{- $name := $dirName -}}
+  {{- $desc := "" -}}
+  {{- range findRE "(?m)^name:\\s*(.+)$" $raw 1 -}}
+    {{- $name = strings.Trim (strings.TrimSpace (replaceRE "^name:\\s*" "" .)) "\"'" -}}
+  {{- end -}}
+  {{- range findRE "(?m)^description:\\s*(.+)$" $raw 1 -}}
+    {{- $desc = strings.Trim (strings.TrimSpace (replaceRE "^description:\\s*" "" .)) "\"'" -}}
+  {{- end -}}
+  {{- $digest := printf "sha256:%s" (crypto.SHA256 $raw) -}}
+  {{- $pubPath := printf ".well-known/agent-skills/%s/skill.md" $dirName -}}
+  {{- $pub := resources.FromString $pubPath $raw -}}
+  {{- $_ := $pub.Publish -}}
+  {{- $skills = $skills | append (dict
+    "name" $name
+    "type" "skill-md"
+    "description" $desc
+    "url" (printf "/%s" $pubPath)
+    "digest" $digest
+  ) -}}
+{{- end -}}
+{{- return $skills -}}

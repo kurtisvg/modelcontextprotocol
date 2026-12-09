@@ -1,0 +1,13 @@
+{{- $nav := partialCached "nav-data.html" . -}}
+{{- $pagePath := "" -}}
+{{- if .File -}}
+  {{- $raw := replace .File.Path "\\" "/" -}}
+  {{- $pagePath = strings.TrimSuffix ".md" $raw -}}
+  {{- $pagePath = replaceRE "(^|/)_index$" "${1}index" $pagePath -}}
+{{- end -}}
+{{- $meta := index $nav.pageMeta $pagePath -}}
+{{- if not $meta -}}
+  {{- $meta = dict "tab" "" "version" "" "versionSlug" "" "group" "" "prev" false "next" false -}}
+{{- end -}}
+{{- $mdUrl := cond (ne $pagePath "") (printf "/%s.md" $pagePath) "" -}}
+{{- return (dict "pagePath" $pagePath "mdUrl" $mdUrl "meta" $meta "nav" $nav) -}}

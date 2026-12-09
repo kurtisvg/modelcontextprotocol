@@ -1,0 +1,24 @@
+{{- $out := slice -}}
+{{- range . -}}
+  {{- if reflect.IsMap . -}}
+    {{- $out = $out | append (dict
+      "type" "group"
+      "group" .group
+      "pages" (partial "nav-tree.html" .pages)
+    ) -}}
+  {{- else -}}
+    {{- $p := site.GetPage . -}}
+    {{- $title := path.Base . -}}
+    {{- if $p -}}
+      {{- $title = $p.Params.sidebarTitle | default $p.Title -}}
+    {{- end -}}
+    {{- $url := printf "/%s/" (strings.TrimSuffix "/index" .) -}}
+    {{- $out = $out | append (dict
+      "type" "page"
+      "path" .
+      "url" $url
+      "title" $title
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

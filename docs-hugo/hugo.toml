@@ -2,14 +2,88 @@ baseURL = "https://modelcontextprotocol.io/"
 languageCode = "en-us"
 title = "Model Context Protocol"
 relativeURLs = true
-
-contentDir = ".generated/content"
-dataDir = ".generated/data"
-staticDir = [".generated/static", "static"]
 publishDir = "public"
 
 disableKinds = ["taxonomy", "term", "RSS"]
 enableRobotsTXT = false
+
+[module]
+  [[module.mounts]]
+    source = "../docs"
+    target = "content"
+    excludeFiles = [
+      "docs.json",
+      "style.css",
+      "footer.js",
+      "version-warning.js",
+      "favicon.svg",
+      "mcp.png",
+      "images/**",
+      "logo/**",
+      ".well-known/**",
+      ".mintlify/**",
+    ]
+  [[module.mounts]]
+    source = "../docs/docs.json"
+    target = "data/docs.json"
+  [[module.mounts]]
+    source = "../docs/images"
+    target = "static/images"
+  [[module.mounts]]
+    source = "../docs/logo"
+    target = "static/logo"
+  [[module.mounts]]
+    source = "../docs/.well-known"
+    target = "static/.well-known"
+  [[module.mounts]]
+    source = "../docs/style.css"
+    target = "static/style.css"
+  [[module.mounts]]
+    source = "../docs/favicon.svg"
+    target = "static/favicon.svg"
+  [[module.mounts]]
+    source = "../docs/mcp.png"
+    target = "static/mcp.png"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "../plugins"
+    target = "assets/plugins"
+
+[mediaTypes]
+  [mediaTypes."text/plain"]
+    suffixes = ["txt"]
+  [mediaTypes."text/redirects"]
+    suffixes = [""]
+
+[outputFormats]
+  [outputFormats.llms]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.redirects]
+    mediaType = "text/redirects"
+    baseName = "_redirects"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.mcpindex]
+    mediaType = "application/json"
+    baseName = "mcp-index"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.skillsindex]
+    mediaType = "application/json"
+    path = ".well-known/agent-skills"
+    baseName = "index"
+    isPlainText = true
+    notAlternative = true
+
+[outputs]
+  home = ["HTML", "llms", "redirects", "mcpindex", "skillsindex"]
+  section = ["HTML"]
+  page = ["HTML"]
 
 [markup]
   [markup.goldmark]

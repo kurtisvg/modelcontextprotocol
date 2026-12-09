@@ -1,0 +1,149 @@
+{{- $docs := site.Data.docs -}}
+{{- $tabs := slice -}}
+{{- $pageMeta := dict -}}
+{{- $llmsEntries := slice -}}
+{{- $seenLlms := dict -}}
+{{- $latestVersions := dict -}}
+
+{{- range $docs.navigation.tabs -}}
+  {{- $tabName := .tab -}}
+  {{- if .versions -}}
+    {{- $versions := slice -}}
+    {{- $defaultUrl := "/" -}}
+    {{- range .versions -}}
+      {{- $verLabel := .version -}}
+      {{- $isDefault := eq .default true -}}
+      {{- $flat := partial "nav-walk.html" (dict "items" .pages "group" "") -}}
+      {{- $firstPath := "" -}}
+      {{- $firstUrl := "/" -}}
+      {{- if gt (len $flat) 0 -}}
+        {{- $firstPath = (index $flat 0).path -}}
+        {{- $firstUrl = printf "/%s/" (strings.TrimSuffix "/index" $firstPath) -}}
+        {{- if eq $firstUrl "//" }}{{ $firstUrl = "/" }}{{ end -}}
+      {{- end -}}
+      {{- if or $isDefault (eq $defaultUrl "/") -}}
+        {{- $defaultUrl = $firstUrl -}}
+      {{- end -}}
+
+      {{- $verSlug := $verLabel -}}
+      {{- $parts := split $firstPath "/" -}}
+      {{- if ge (len $parts) 2 -}}
+        {{- if or (eq (index $parts 0) "docs") (eq (index $parts 0) "specification") -}}
+          {{- $verSlug = index $parts 1 -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if $isDefault -}}
+        {{- if eq $tabName "Documentation" -}}
+          {{- $latestVersions = merge $latestVersions (dict "docs" $verSlug) -}}
+        {{- else if eq $tabName "Specification" -}}
+          {{- $latestVersions = merge $latestVersions (dict "specification" $verSlug) -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- $tree := partial "nav-tree.html" .pages -}}
+      {{- $versions = $versions | append (dict
+        "label" $verLabel
+        "slug" $verSlug
+        "isDefault" $isDefault
+        "firstUrl" $firstUrl
+        "tree" $tree
+      ) -}}
+
+      {{- range $i, $cur := $flat -}}
+        {{- $prev := false -}}
+        {{- $next := false -}}
+        {{- if gt $i 0 -}}
+          {{- $pItem := index $flat (sub $i 1) -}}
+          {{- $pPage := site.GetPage $pItem.path -}}
+          {{- $pTitle := path.Base $pItem.path -}}
+          {{- if $pPage }}{{ $pTitle = $pPage.Params.sidebarTitle | default $pPage.Title }}{{ end -}}
+          {{- $prev = dict "url" (printf "/%s/" (strings.TrimSuffix "/index" $pItem.path)) "title" $pTitle -}}
+        {{- end -}}
+        {{- if lt (add $i 1) (len $flat) -}}
+          {{- $nItem := index $flat (add $i 1) -}}
+          {{- $nPage := site.GetPage $nItem.path -}}
+          {{- $nTitle := path.Base $nItem.path -}}
+          {{- if $nPage }}{{ $nTitle = $nPage.Params.sidebarTitle | default $nPage.Title }}{{ end -}}
+          {{- $next = dict "url" (printf "/%s/" (strings.TrimSuffix "/index" $nItem.path)) "title" $nTitle -}}
+        {{- end -}}
+        {{- $existing := index $pageMeta $cur.path -}}
+        {{- if or (not $existing) $isDefault -}}
+          {{- $pageMeta = merge $pageMeta (dict $cur.path (dict
+            "tab" $tabName
+            "version" $verLabel
+            "versionSlug" $verSlug
+            "group" $cur.group
+            "prev" $prev
+            "next" $next
+          )) -}}
+        {{- end -}}
+        {{- if not (index $seenLlms $cur.path) -}}
+          {{- $seenLlms = merge $seenLlms (dict $cur.path true) -}}
+          {{- $llmsEntries = $llmsEntries | append (dict "path" $cur.path) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $tabs = $tabs | append (dict
+      "tab" $tabName
+      "url" $defaultUrl
+      "hasVersions" true
+      "versions" $versions
+    ) -}}
+  {{- else -}}
+    {{- $flat := partial "nav-walk.html" (dict "items" .pages "group" "") -}}
+    {{- $firstUrl := "/" -}}
+    {{- if gt (len $flat) 0 -}}
+      {{- $firstUrl = printf "/%s/" (strings.TrimSuffix "/index" (index $flat 0).path) -}}
+    {{- end -}}
+    {{- $tree := partial "nav-tree.html" .pages -}}
+
+    {{- range $i, $cur := $flat -}}
+      {{- $prev := false -}}
+      {{- $next := false -}}
+      {{- if gt $i 0 -}}
+        {{- $pItem := index $flat (sub $i 1) -}}
+        {{- $pPage := site.GetPage $pItem.path -}}
+        {{- $pTitle := path.Base $pItem.path -}}
+        {{- if $pPage }}{{ $pTitle = $pPage.Params.sidebarTitle | default $pPage.Title }}{{ end -}}
+        {{- $prev = dict "url" (printf "/%s/" (strings.TrimSuffix "/index" $pItem.path)) "title" $pTitle -}}
+      {{- end -}}
+      {{- if lt (add $i 1) (len $flat) -}}
+        {{- $nItem := index $flat (add $i 1) -}}
+        {{- $nPage := site.GetPage $nItem.path -}}
+        {{- $nTitle := path.Base $nItem.path -}}
+        {{- if $nPage }}{{ $nTitle = $nPage.Params.sidebarTitle | default $nPage.Title }}{{ end -}}
+        {{- $next = dict "url" (printf "/%s/" (strings.TrimSuffix "/index" $nItem.path)) "title" $nTitle -}}
+      {{- end -}}
+      {{- if not (index $pageMeta $cur.path) -}}
+        {{- $pageMeta = merge $pageMeta (dict $cur.path (dict
+          "tab" $tabName
+          "version" ""
+          "versionSlug" ""
+          "group" $cur.group
+          "prev" $prev
+          "next" $next
+        )) -}}
+      {{- end -}}
+      {{- if not (index $seenLlms $cur.path) -}}
+        {{- $seenLlms = merge $seenLlms (dict $cur.path true) -}}
+        {{- $llmsEntries = $llmsEntries | append (dict "path" $cur.path) -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $tabs = $tabs | append (dict
+      "tab" $tabName
+      "url" $firstUrl
+      "hasVersions" false
+      "tree" $tree
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "tabs" $tabs
+  "pageMeta" $pageMeta
+  "latestVersions" $latestVersions
+  "llmsEntries" $llmsEntries
+) -}}
